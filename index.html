@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAGMA241</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&display=swap');
+
+  :root {
+    --fire: #c8410a;
+    --lava: #e05a1a;
+    --gold: #c8922a;
+    --dark: #0a0005;
+    --purple: #3a0050;
+    --red: #6b0000;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--dark);
+    color: #ddd;
+    font-family: 'Cinzel', serif;
+    overflow-x: hidden;
+  }
+
+  /* LAVA BACKGROUND */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 30% 60%, rgba(160,40,0,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 30%, rgba(120,20,0,0.14) 0%, transparent 50%),
+      radial-gradient(ellipse at 55% 90%, rgba(180,55,0,0.12) 0%, transparent 45%);
+  }
+  .grid-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(200,65,10,0.07) 0%, transparent 65%);
+    animation: pulseGlow 6s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; width:100%; z-index:100;
+    background: linear-gradient(180deg, rgba(10,0,5,0.96) 0%, transparent 100%);
+    padding: 18px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(200,65,10,0.25);
+    backdrop-filter: blur(8px);
+  }
+  .logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(200,65,10,0.4), 0 0 40px rgba(200,65,10,0.15);
+  }
+  .nav-links { display:flex; gap:30px; list-style:none; }
+  .nav-links a {
+    color:#bbb; text-decoration:none; font-size:0.78rem;
+    letter-spacing:2px; text-transform:uppercase; transition:color 0.3s;
+    position:relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-4px; left:0;
+    width:0; height:1px; background:var(--fire); transition:width 0.3s;
+  }
+  .nav-links a:hover { color:#fff; }
+  .nav-links a:hover::after { width:100%; }
+
+  /* HERO */
+  #hero {
+    min-height:100vh; position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:120px 20px 80px;
+    overflow:hidden;
+  }
+
+
+  .hero-eyebrow {
+    color:var(--lava); font-size:0.72rem; letter-spacing:5px;
+    text-transform:uppercase; margin-bottom:22px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .hero-title {
+    font-family:'Cinzel Decorative', serif;
+    font-size:clamp(3rem,10vw,7rem); font-weight:900;
+    line-height:1.05; margin-bottom:12px;
+    color: #ffffff;
+    text-shadow: 0 0 40px rgba(200,65,10,0.5), 0 0 80px rgba(200,65,10,0.2), 0 2px 4px rgba(0,0,0,0.8);
+    animation: nameGlow 4s ease-in-out infinite;
+  }
+  @keyframes nameGlow {
+    0%,100%{text-shadow:0 0 40px rgba(200,65,10,0.5),0 0 80px rgba(200,65,10,0.2),0 2px 4px rgba(0,0,0,0.8);}
+    50%{text-shadow:0 0 60px rgba(200,65,10,0.8),0 0 120px rgba(200,65,10,0.35),0 2px 4px rgba(0,0,0,0.8);}
+  }
+  .hero-sub {
+    font-family:'Cinzel Decorative', serif;
+    font-size:clamp(0.85rem,2vw,1.2rem);
+    color:var(--gold); letter-spacing:4px; margin-bottom:28px; opacity:0.8;
+  }
+  .hero-desc {
+    max-width:580px; font-size:0.92rem; line-height:1.95;
+    color:#999; margin-bottom:48px;
+  }
+  .btn-primary {
+    padding:14px 42px; font-family:'Cinzel',serif;
+    font-size:0.82rem; letter-spacing:3px; text-transform:uppercase;
+    color:#fff; background:linear-gradient(135deg,#6b0000,#c8410a);
+    border:1px solid var(--fire); border-radius:2px;
+    cursor:pointer; text-decoration:none;
+    box-shadow:0 0 25px rgba(200,65,10,0.3),inset 0 0 20px rgba(0,0,0,0.3);
+    transition:all 0.3s; position:relative; overflow:hidden;
+  }
+  .btn-primary::before {
+    content:''; position:absolute; top:0; left:-100%;
+    width:100%; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.07),transparent);
+    transition:left 0.4s;
+  }
+  .btn-primary:hover{box-shadow:0 0 50px rgba(200,65,10,0.65);transform:translateY(-2px);}
+  .btn-primary:hover::before{left:100%;}
+  .scroll-indicator {
+    position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
+    color:var(--fire); font-size:1.4rem; animation:bounce 2s infinite; opacity:0.5;
+  }
+  @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+
+  /* SECTION BASE */
+  section{position:relative;z-index:1;}
+  .section-header{text-align:center;margin-bottom:55px;}
+  .section-eyebrow{
+    color:var(--lava);font-size:0.7rem;letter-spacing:5px;
+    text-transform:uppercase;margin-bottom:12px;display:block;
+  }
+  .section-title {
+    font-family:'Cinzel Decorative',serif;
+    font-size:clamp(1.7rem,4vw,2.6rem);font-weight:700;
+    color:#ffffff;
+    text-shadow:0 0 30px rgba(200,65,10,0.3);
+    margin-bottom:14px;
+  }
+  .rune-divider{color:var(--fire);font-size:1.1rem;letter-spacing:10px;opacity:0.5;margin:8px 0;}
+  .flame-sep{text-align:center;font-size:1.2rem;padding:8px 0;opacity:0.25;letter-spacing:8px;color:var(--fire);}
+
+  /* ABOUT */
+  #about{
+    padding:100px 5%;
+    background:linear-gradient(180deg,transparent 0%,rgba(24,0,16,0.6) 50%,transparent 100%);
+  }
+  .about-grid{max-width:860px;margin:0 auto;}
+  .about-text{border-left:2px solid var(--fire);padding-left:28px;}
+  .about-text p{font-size:0.93rem;line-height:2;color:#bbb;margin-bottom:18px;}
+  .about-text p span{color:var(--gold);font-weight:600;}
+
+  /* APPS */
+  #services{
+    padding:100px 5%;
+    background:radial-gradient(ellipse at center,rgba(24,8,0,0.7) 0%,transparent 70%);
+  }
+  .services-grid{
+    max-width:1000px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;
+  }
+  .app-card{
+    background:linear-gradient(160deg,rgba(18,4,0,0.95),rgba(30,4,0,0.8));
+    border:1px solid rgba(200,65,10,0.15);
+    border-top:2px solid var(--fire);
+    border-radius:4px;padding:36px 30px;
+    transition:all 0.4s;position:relative;overflow:hidden;
+  }
+  .app-card::after{
+    content:'';position:absolute;bottom:0;left:0;
+    width:100%;height:2px;
+    background:linear-gradient(90deg,transparent,var(--fire),transparent);
+    opacity:0;transition:opacity 0.4s;
+  }
+  .app-card:hover{transform:translateY(-8px);border-color:rgba(200,65,10,0.45);box-shadow:0 20px 60px rgba(200,65,10,0.1);}
+  .app-card:hover::after{opacity:1;}
+  .app-icon{font-size:2.6rem;margin-bottom:18px;display:block;filter:drop-shadow(0 0 8px rgba(200,65,10,0.45));}
+  .app-name{font-family:'Cinzel Decorative',serif;font-size:1.1rem;color:var(--gold);margin-bottom:10px;}
+  .app-desc{font-size:0.87rem;line-height:1.9;color:#999;margin-bottom:22px;}
+  .app-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
+  .tag{
+    font-size:0.68rem;letter-spacing:1.5px;text-transform:uppercase;
+    padding:4px 11px;border-radius:2px;
+    background:rgba(200,65,10,0.08);border:1px solid rgba(200,65,10,0.22);
+    color:var(--lava);
+  }
+  .app-link{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 22px;font-family:'Cinzel',serif;
+    font-size:0.74rem;letter-spacing:2px;text-transform:uppercase;
+    color:#fff;background:linear-gradient(135deg,#6b0000,#c8410a);
+    border:1px solid var(--fire);border-radius:2px;
+    text-decoration:none;transition:all 0.3s;
+    box-shadow:0 0 15px rgba(200,65,10,0.18);
+  }
+  .app-link:hover{box-shadow:0 0 30px rgba(200,65,10,0.4);transform:translateY(-1px);}
+  .app-link.disabled{
+    background:linear-gradient(135deg,#2a0000,#3a1000);
+    border-color:rgba(200,65,10,0.15);color:#666;
+    cursor:not-allowed;box-shadow:none;
+  }
+  .app-link.disabled:hover{transform:none;box-shadow:none;}
+
+  /* TEAM */
+  #team{
+    padding:100px 5%;
+    background:linear-gradient(180deg,transparent 0%,rgba(16,0,21,0.5) 50%,transparent 100%);
+  }
+  .team-list{
+    max-width:600px;margin:0 auto;
+    border:1px solid rgba(200,65,10,0.15);border-radius:4px;
+    overflow:hidden;
+  }
+  .team-item{
+    display:flex;align-items:center;gap:20px;
+    padding:20px 28px;
+    border-bottom:1px solid rgba(200,65,10,0.1);
+    background:linear-gradient(90deg,rgba(18,4,0,0.9),rgba(10,0,5,0.8));
+    transition:background 0.3s;
+  }
+  .team-item:last-child{border-bottom:none;}
+  .team-item:hover{background:linear-gradient(90deg,rgba(30,6,0,0.95),rgba(18,0,10,0.9));}
+  .t-num{
+    font-family:'Cinzel Decorative',serif;font-size:0.75rem;
+    color:var(--fire);opacity:0.6;min-width:24px;
+  }
+  .t-name{font-size:0.95rem;color:#e8e8e8;font-weight:600;flex:1;}
+  .t-role{font-size:0.72rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;color:#666;}
+
+  /* JOIN US */
+  #joinus{
+    padding:100px 5%;
+    background:radial-gradient(ellipse at center bottom,rgba(30,8,0,0.6) 0%,transparent 65%);
+  }
+  .joinus-wrap{max-width:680px;margin:0 auto;text-align:center;}
+  .joinus-desc{color:#999;font-size:0.9rem;line-height:2;margin-bottom:44px;}
+  .contact-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:44px;}
+  .contact-card{
+    background:linear-gradient(160deg,rgba(18,4,0,0.9),rgba(28,4,0,0.7));
+    border:1px solid rgba(200,65,10,0.15);border-radius:4px;
+    padding:26px 20px;text-align:center;transition:all 0.3s;
+    text-decoration:none;display:block;
+  }
+  .contact-card:hover{border-color:rgba(200,65,10,0.45);transform:translateY(-4px);box-shadow:0 12px 40px rgba(200,65,10,0.1);}
+  .contact-card .c-icon{font-size:1.8rem;margin-bottom:12px;display:block;}
+  .contact-card .c-label{font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--lava);margin-bottom:6px;display:block;}
+  .contact-card .c-value{font-size:0.8rem;color:#aaa;word-break:break-all;}
+
+  /* FOOTER */
+  footer{
+    background:#050005;border-top:1px solid rgba(200,65,10,0.18);
+    padding:48px 5% 28px;text-align:center;
+  }
+  .footer-logo{
+    font-family:'Cinzel Decorative',serif;font-size:1.7rem;font-weight:900;
+    color:#ffffff;
+    text-shadow:0 0 25px rgba(200,65,10,0.4),0 0 50px rgba(200,65,10,0.15);
+    margin-bottom:14px;display:block;
+  }
+  .footer-runes{font-size:1.1rem;letter-spacing:14px;opacity:0.2;margin-bottom:18px;color:var(--fire);}
+  .footer-info{margin-bottom:20px;}
+  .footer-info p{font-size:0.8rem;color:#555;margin-bottom:6px;letter-spacing:1px;}
+  .footer-info a{color:var(--lava);text-decoration:none;font-size:0.8rem;transition:color 0.3s;}
+  .footer-info a:hover{color:var(--gold);}
+  .footer-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-bottom:26px;}
+  .footer-links a{color:#555;text-decoration:none;font-size:0.73rem;letter-spacing:2px;text-transform:uppercase;transition:color 0.3s;}
+  .footer-links a:hover{color:var(--lava);}
+  .footer-copy{color:#2e2e2e;font-size:0.73rem;letter-spacing:1px;}
+
+  @media(max-width:768px){
+    .nav-links{display:none;}
+    .hero-title{font-size:2.8rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="grid-glow"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">MAGMA241</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Our Apps</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#joinus">Join Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+
+  <div class="hero-eyebrow"><span>🌋</span> Forged from the Core <span>🌋</span></div>
+  <h1 class="hero-title">MAGMA241</h1>
+  <p class="hero-sub">— We Build. We Ship. We Deliver. —</p>
+  <p class="hero-desc">
+    A passionate development studio crafting powerful, practical apps that solve real problems. We build with purpose, ship with precision, and stand behind every product we release.
+  </p>
+  <a href="#services" class="btn-primary">🌋 Explore Our Apps 🌋</a>
+  <div class="scroll-indicator">⬇</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-eyebrow">⛧ Who We Are ⛧</span>
+    <h2 class="section-title">About MAGMA241</h2>
+    <div class="rune-divider">— 🌋 —</div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p><span>MAGMA241</span> is an independent creative studio driven by a passion for building things that matter. We take on challenges others shy away from and turn raw ideas into powerful, real-world results.</p>
+      <p>Whatever we work on, we bring the same commitment — thoughtful execution, relentless attention to detail, and a drive to deliver something <span>worth being proud of</span>. No shortcuts. No compromises.</p>
+      <p>Our team is small, focused, and deeply invested in the craft. We move fast, think long-term, and always put <span>quality and purpose</span> above everything else.</p>
+    </div>
+  </div>
+</section>
+
+<div class="flame-sep">🌋 ⛧ 🌋 ⛧ 🌋</div>
+
+<!-- APPS -->
+<section id="services">
+  <div class="section-header">
+    <span class="section-eyebrow">⛧ What We've Built ⛧</span>
+    <h2 class="section-title">Our Apps</h2>
+    <div class="rune-divider">— 🌋 —</div>
+  </div>
+  <div class="services-grid">
+    <div class="app-card">
+      <span class="app-icon">📄</span>
+      <div class="app-name">PDF Toolkit</div>
+      <p class="app-desc">A powerful all-in-one PDF utility app. Merge, split, compress, convert, and edit PDF files directly from your Android device — no internet required, fully offline.</p>
+      <div class="app-tags">
+        <span class="tag">Android</span>
+        <span class="tag">PDF</span>
+        <span class="tag">Productivity</span>
+        <span class="tag">Offline</span>
+      </div>
+      <a href="https://play.google.com/store/apps/details?id=com.magma.pdftoolkit" target="_blank" class="app-link">▶ &nbsp; View on Play Store</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📝</span>
+      <div class="app-name">Resume Builder</div>
+      <p class="app-desc">Create professional, stunning resumes in minutes. Choose from multiple templates, fill in your details, and export a polished PDF resume ready to send to employers.</p>
+      <div class="app-tags">
+        <span class="tag">Android</span>
+        <span class="tag">Resume</span>
+        <span class="tag">Career</span>
+        <span class="tag">PDF Export</span>
+      </div>
+      <a class="app-link disabled">⏳ &nbsp; Coming Soon</a>
+    </div>
+  </div>
+</section>
+
+<div class="flame-sep">🌋 ⛧ 🌋 ⛧ 🌋</div>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="section-header">
+    <span class="section-eyebrow">⛧ Our People ⛧</span>
+    <h2 class="section-title">The Team</h2>
+    <div class="rune-divider">— 🌋 —</div>
+  </div>
+  <div class="team-list">
+    <div class="team-item">
+      <span class="t-num">01</span>
+      <span class="t-name">unknown241</span>
+      <span class="t-role"></span>
+    </div>
+    <div class="team-item">
+      <span class="t-num">02</span>
+      <span class="t-name">unknown675</span>
+      <span class="t-role"></span>
+    </div>
+    <div class="team-item">
+      <span class="t-num">03</span>
+      <span class="t-name">unknownigl</span>
+      <span class="t-role"></span>
+    </div>
+    <div class="team-item">
+      <span class="t-num">04</span>
+      <span class="t-name">u</span>
+      <span class="t-role"></span>
+    </div>
+  </div>
+</section>
+
+<div class="flame-sep">🌋 ⛧ 🌋 ⛧ 🌋</div>
+
+<!-- JOIN US -->
+<section id="joinus">
+  <div class="joinus-wrap">
+    <div class="section-header">
+      <span class="section-eyebrow">⛧ Work With Us ⛧</span>
+      <h2 class="section-title">Join Us</h2>
+      <div class="rune-divider">— 🌋 —</div>
+    </div>
+    <p class="joinus-desc">Interested in collaborating, reporting a bug, or just want to say hello? Reach out to us through any of the channels below — we're always happy to connect.</p>
+    <div class="contact-cards">
+      <a href="mailto:magma241077@gmail.com" class="contact-card">
+        <span class="c-icon">📧</span>
+        <span class="c-label">Email</span>
+        <span class="c-value">magma241077@gmail.com</span>
+      </a>
+      <a href="https://wa.me/YOURNUMBER" target="_blank" class="contact-card" id="wa-card">
+        <span class="c-icon">💬</span>
+        <span class="c-label">WhatsApp</span>
+        <span class="c-value" id="wa-num"></span>
+      </a>
+      <a href="https://play.google.com/store/apps/developer?id=MAGMA241" target="_blank" class="contact-card">
+        <span class="c-icon">▶</span>
+        <span class="c-label">Play Store</span>
+        <span class="c-value"> MAGMA241 </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">MAGMA241</span>
+  <div class="footer-runes">⛧ 🌋 ⛧ 🌋 ⛧</div>
+  <div class="footer-info">
+    <p>Company &nbsp;·&nbsp; <strong style="color:#888">MAGMA241</strong></p>
+    <a href="mailto:magma241077@gmail.com">magma241077@gmail.com</a>
+  </div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#services">Our Apps</a>
+    <a href="#team">Team</a>
+    <a href="#joinus">Join Us</a>
+  </div>
+  <p class="footer-copy">© 2024 MAGMA241. All rights reserved.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth'});
+    });
+  });
+</script>
+</body>
+</html>
